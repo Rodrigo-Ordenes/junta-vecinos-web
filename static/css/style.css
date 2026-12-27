@@ -2335,25 +2335,48 @@ body.alto-contraste .alerta-servicio strong {
   box-shadow: 0 8px 24px rgba(23, 60, 73, 0.1);
 }
 
+/* La foto se ve completa (sin recortar cabezas ni pies) y el espacio que sobra
+   queda como marco oscuro. Al tocarla se abre en grande. */
 .galeria-card-img-wrap {
+  display: block;
   width: 100%;
-  height: 220px;
+  height: 260px;
+  padding: 0;
+  border: 0;
   overflow: hidden;
   position: relative;
-  background: #eef2ef;
+  background: var(--verde-profundo);
+  cursor: zoom-in;
 }
+.galeria-card-img-wrap:focus-visible { outline: 4px solid var(--dorado); outline-offset: -4px; }
 
 .galeria-card-img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
   display: block;
-  transition: transform 0.3s ease;
 }
 
-.galeria-card:hover .galeria-card-img {
-  transform: scale(1.03);
+/* Foto principal de una noticia: entera y sin pasar del alto de la pantalla. */
+.noticia-foto-principal {
+  display: block; max-width: 100%; max-height: 75vh; width: auto; height: auto; margin-left: auto; margin-right: auto;
 }
+
+/* Visor de fotos a pantalla completa. */
+.visor-foto {
+  width: 100vw; max-width: 100vw; height: 100vh; max-height: 100vh; margin: 0; padding: 0; border: 0;
+  background: rgba(4, 18, 10, 0.96); color: #fff;
+}
+.visor-foto::backdrop { background: rgba(4, 18, 10, 0.96); }
+.visor-foto[open] { display: grid; grid-template-rows: auto 1fr auto; }
+.visor-foto-barra { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.75rem 1rem; font-size: 1.15rem; }
+.visor-foto-img { width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+.visor-foto-pie { display: flex; justify-content: center; gap: 1rem; padding: 0.75rem 1rem 1.25rem; }
+.visor-foto button {
+  font: inherit; font-size: 1.15rem; font-weight: 700; color: #fff; cursor: pointer;
+  background: var(--verde-oscuro); border: 2px solid var(--dorado); border-radius: 999px; padding: 0.55em 1.4em;
+}
+.visor-foto button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 
 .galeria-card-cuerpo {
   padding: 1.1rem;
@@ -2395,7 +2418,7 @@ body.alto-contraste .galeria-card h3 {
 /* Ajustes de vista móvil para teléfonos pequeños */
 @media (max-width: 576px) {
   .galeria-card-img-wrap {
-    height: 190px;
+    height: 240px;
   }
   .card-transporte {
     padding: 1.15rem !important;

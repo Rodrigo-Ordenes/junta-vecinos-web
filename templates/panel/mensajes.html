@@ -21,7 +21,18 @@
         </form>
       {% endif %}
     </div>
-    <p class="mb-0" style="white-space: pre-line;">{{ m.mensaje }}</p>
+    <p class="mb-3" style="white-space: pre-line;">{{ m.mensaje }}</p>
+    <div class="d-flex flex-wrap gap-2">
+      {% if m.respuesta.gmail %}
+        <a class="btn btn-primary" href="{{ m.respuesta.gmail }}" target="_blank" rel="noopener">Responder por Gmail</a>
+      {% endif %}
+      {% if m.respuesta.whatsapp %}
+        <a class="btn btn-whatsapp" href="{{ m.respuesta.whatsapp }}" target="_blank" rel="noopener">Responder por WhatsApp</a>
+      {% endif %}
+      {% if m.respuesta.correo %}
+        <a class="btn btn-outline-primary" href="{{ m.respuesta.correo }}">Usar mi programa de correo</a>
+      {% endif %}
+    </div>
   </div>
 {% else %}
   <p>No hay mensajes todavía.</p>

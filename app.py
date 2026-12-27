@@ -3531,8 +3531,30 @@ def panel_certificado_estado(solicitud_id):
 def panel_mensajes():
     return render_template(
         "panel/mensajes.html",
-        mensajes=consultar("SELECT * FROM mensajes ORDER BY leido, fecha_envio DESC"),
+        mensajes=[
+            {**dict(m), "respuesta": enlaces_de_respuesta(m)}
+            for m in consultar("SELECT * FROM mensajes ORDER BY leido, fecha_envio DESC")
+        ],
     )
+
+
+def enlaces_de_respuesta(mensaje):
+    """Formas de contestar un mensaje sin depender de un programa de correo instalado."""
+    asunto = "Respuesta de la Junta de Vecinos N.° 2 · Cerro Esperanza"
+    saludo = f"Hola {mensaje['nombre']}:\n\n"
+    enlaces = {}
+    if mensaje["email"]:
+        enlaces["gmail"] = (
+            "https://mail.google.com/mail/?view=cm&fs=1"
+            f"&to={quote(mensaje['email'])}&su={quote(asunto)}&body={quote(saludo)}"
+        )
+        enlaces["correo"] = (
+            f"mailto:{quote(mensaje['email'], safe='@')}?subject={quote(asunto)}&body={quote(saludo)}"
+        )
+    telefono = telefono_chile(mensaje["telefono"] or "")
+    if telefono:
+        enlaces["whatsapp"] = f"https://wa.me/{solo_digitos(telefono)}?text={quote(saludo)}"
+    return enlaces
 
 
 @app.route("/panel/mensajes/<int:mensaje_id>/leido", methods=["POST"])

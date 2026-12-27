@@ -450,6 +450,51 @@
     window.addEventListener("pagehide", function () { voz.cancel(); });
   }
 
+  // Visor de fotos: al tocar una foto de la galería se abre completa, con
+  // botones para pasar a la anterior o la siguiente.
+  function inicializarVisorFotos() {
+    var fotos = document.querySelectorAll("[data-foto-grande]");
+    if (!fotos.length || typeof HTMLDialogElement === "undefined") return;
+    var visor = document.createElement("dialog");
+    visor.className = "visor-foto";
+    visor.setAttribute("aria-label", "Foto ampliada");
+    visor.innerHTML =
+      '<div class="visor-foto-barra"><span data-visor-texto></span>' +
+      '<button type="button" data-visor="cerrar">✕ Cerrar</button></div>' +
+      '<img class="visor-foto-img" alt="">' +
+      '<div class="visor-foto-pie"><button type="button" data-visor="anterior">← Anterior</button>' +
+      '<button type="button" data-visor="siguiente">Siguiente →</button></div>';
+    document.body.appendChild(visor);
+    var imagen = visor.querySelector("img");
+    var texto = visor.querySelector("[data-visor-texto]");
+    var actual = 0;
+
+    function mostrar(indice) {
+      actual = (indice + fotos.length) % fotos.length;
+      var foto = fotos[actual];
+      imagen.src = foto.getAttribute("data-foto-grande");
+      imagen.alt = foto.getAttribute("data-foto-titulo") || "Fotografía comunitaria";
+      texto.textContent = (foto.getAttribute("data-foto-titulo") || "Foto") +
+        " · " + (actual + 1) + " de " + fotos.length;
+    }
+
+    for (var i = 0; i < fotos.length; i++) {
+      fotos[i].addEventListener("click", (function (indice) {
+        return function () { mostrar(indice); visor.showModal(); };
+      })(i));
+    }
+    visor.addEventListener("click", function (evento) {
+      var accion = evento.target.getAttribute("data-visor");
+      if (accion === "cerrar" || evento.target === visor) visor.close();
+      else if (accion === "anterior") mostrar(actual - 1);
+      else if (accion === "siguiente") mostrar(actual + 1);
+    });
+    visor.addEventListener("keydown", function (evento) {
+      if (evento.key === "ArrowLeft") mostrar(actual - 1);
+      else if (evento.key === "ArrowRight") mostrar(actual + 1);
+    });
+  }
+
   // Parallax suave de los cerros de la portada: cada capa se mueve a distinto ritmo.
   function inicializarParallax() {
     var cerros = document.querySelector("[data-parallax]");
@@ -478,6 +523,7 @@
 
   function inicializarSitio() {
     inicializarParallax();
+    inicializarVisorFotos();
     inicializarEscuchar();
     inicializarTelefonos();
     inicializarFiltrosPanel();

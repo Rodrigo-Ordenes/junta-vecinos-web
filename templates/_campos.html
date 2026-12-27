@@ -37,9 +37,10 @@
       {% for f in fotos %}
         <div class="col-12 col-sm-6 col-lg-4">
           <div class="galeria-card shadow-sm h-100">
-            <div class="galeria-card-img-wrap">
+            <button type="button" class="galeria-card-img-wrap" data-foto-grande="{{ f.url }}"
+                    data-foto-titulo="{{ f.titulo or '' }}" aria-label="Ver foto completa{{ ': ' ~ f.titulo if f.titulo }}">
               <img src="{{ f.url }}" alt="{{ f.titulo or 'Fotografía comunitaria' }}" class="galeria-card-img" loading="lazy">
-            </div>
+            </button>
             {% if f.titulo or f.descripcion %}
               <div class="galeria-card-cuerpo">
                 {% if f.titulo %}<h4 class="h6 fw-bold mb-1">{{ f.titulo }}</h4>{% endif %}

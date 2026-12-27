@@ -10,7 +10,7 @@
     {% if noticia.fecha_evento %} · Actividad: {{ noticia.fecha_evento|fecha_larga }}{% endif %}
   </p>
   {% if noticia.imagen_url %}
-    <img class="img-fluid rounded mb-4" src="{{ noticia.imagen_url }}" alt="{{ noticia.titulo }}">
+    <img class="noticia-foto-principal rounded mb-4" src="{{ noticia.imagen_url }}" alt="{{ noticia.titulo }}">
   {% endif %}
   <button type="button" class="btn btn-outline-primary btn-escuchar mb-3" data-escuchar="#texto-noticia" data-titulo="{{ noticia.titulo }}" hidden>🔊 Escuchar esta noticia</button>
   <div id="texto-noticia">
