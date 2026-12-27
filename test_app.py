@@ -1890,3 +1890,29 @@ def test_portada_tiene_entrada_saltable_y_simbolo_sin_numero(cliente):
     assert 'class="entrada"' in html and "prefers-reduced-motion" in html
     assert "Bienvenidos y bienvenidas" in html and 'class="entrada-boton"' in html
     assert 'class="marca-junta"' in html and "JV<span>2</span>" not in html
+
+
+def test_mensajes_se_pueden_responder_por_gmail_y_whatsapp(cliente, app_prueba):
+    cliente.post("/contacto", data={
+        "nombre": "Vecina Prueba", "email": "vecina@example.com",
+        "telefono": "+56911111111", "mensaje": "¿Cuándo es la próxima reunión?",
+    })
+    ingresar(cliente)
+    html = cliente.get("/panel/mensajes").get_data(as_text=True)
+    assert "https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=vecina%40example.com" in html
+    assert "https://wa.me/56911111111?text=Hola%20Vecina%20Prueba" in html
+    assert "mailto:vecina@example.com?subject=" in html
+
+
+def test_fotos_de_galeria_se_ven_completas_y_se_amplian(cliente, app_prueba):
+    with app_prueba.app_context():
+        base.ejecutar(
+            "UPDATE noticias SET galeria_fotos = ? WHERE id = (SELECT MIN(id) FROM noticias)",
+            ("/static/uploads/navidad_1.jpg | Entrega de juguetes",),
+        )
+        noticia = base.consultar("SELECT MIN(id) id FROM noticias", uno=True)
+    html = cliente.get(f"/noticias/{noticia['id']}").get_data(as_text=True)
+    assert 'data-foto-grande="/static/uploads/navidad_1.jpg"' in html
+    css = cliente.get("/static/css/style.css").get_data(as_text=True)
+    regla = css[css.index(".galeria-card-img {"):]
+    assert "object-fit: contain" in regla[:regla.index("}")]
